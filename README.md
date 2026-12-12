@@ -97,6 +97,25 @@ Abra no navegador o endereço informado pelo Vite, normalmente `http://localhost
 
 Para utilizar todas as funcionalidades, a API e o banco de dados precisam estar configurados e em execução.
 
+## ✅ Testes
+
+O projeto usa [Vitest](https://vitest.dev/) para testes unitários da lógica
+pura do carrinho e das funções de formatação — sem necessidade de DOM.
+
+```bash
+npm install
+npm test
+```
+
+Cobertura atual (`src/utils/*.test.js`):
+
+- **Carrinho** (`cart.js`, extraído de `src/hooks/CartContext.jsx`): adicionar
+  produto, incrementar quantidade, decrementar até remover, remover por id,
+  subtotal, total com a taxa de entrega de R$ 5,00 e quantidade de itens,
+  sem mutar o carrinho original.
+- **Formatação** (`formatPrice.js`, `formatDate.js`): valores em centavos
+  para reais (pt-BR) e data/hora em pt-BR.
+
 ## 🔧 Desafios técnicos e aprendizados
 
 Durante o desenvolvimento e a publicação do DevBurguer, trabalhei com problemas reais de integração e deploy.

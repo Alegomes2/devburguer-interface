@@ -1,5 +1,10 @@
-
 import { useContext, createContext, useState, useEffect } from "react";
+import {
+  addProductToCart,
+  decrementProductQuantity,
+  incrementProductQuantity,
+  removeProductFromCart,
+} from "../utils/cart";
 
 const CartContext = createContext(null);
 
@@ -13,28 +18,7 @@ export const CartProvider = ({ children }) => {
 
   // Adiciona um produto ao carrinho
   const putProductInCart = (product) => {
-    const cartIndex = cartProducts.findIndex(
-      (prd) => prd.id === product.id
-    );
-
-    let newProductInCart = [];
-
-    if (cartIndex >= 0) {
-      // Produto já existe: aumenta a quantidade sem alterar o estado original
-      newProductInCart = cartProducts.map((prd) =>
-        prd.id === product.id
-          ? { ...prd, quantity: prd.quantity + 1 }
-          : prd
-      );
-    } else {
-      // Produto novo: adiciona com quantidade inicial igual a 1
-      const newProduct = {
-        ...product,
-        quantity: 1,
-      };
-
-      newProductInCart = [...cartProducts, newProduct];
-    }
+    const newProductInCart = addProductToCart(cartProducts, product);
 
     setCartProducts(newProductInCart);
     updateLocalStorage(newProductInCart);
@@ -48,9 +32,7 @@ export const CartProvider = ({ children }) => {
 
   // Exclui completamente um produto do carrinho
   const deleteProduct = (productId) => {
-    const newCart = cartProducts.filter(
-      (prd) => prd.id !== productId
-    );
+    const newCart = removeProductFromCart(cartProducts, productId);
 
     setCartProducts(newCart);
     updateLocalStorage(newCart);
@@ -58,11 +40,7 @@ export const CartProvider = ({ children }) => {
 
   // Aumenta a quantidade de um produto
   const addProduct = (productId) => {
-    const newCart = cartProducts.map((prd) =>
-      prd.id === productId
-        ? { ...prd, quantity: prd.quantity + 1 }
-        : prd
-    );
+    const newCart = incrementProductQuantity(cartProducts, productId);
 
     setCartProducts(newCart);
     updateLocalStorage(newCart);
@@ -70,24 +48,13 @@ export const CartProvider = ({ children }) => {
 
   // Diminui a quantidade de um produto
   const removeProduct = (productId) => {
-    const product = cartProducts.find(
-      (prd) => prd.id === productId
-    );
+    const newCart = decrementProductQuantity(cartProducts, productId);
 
-    if (!product) return;
+    // Produto inexistente: o carrinho não muda (mesma referência)
+    if (newCart === cartProducts) return;
 
-    if (product.quantity > 1) {
-      const newCart = cartProducts.map((prd) =>
-        prd.id === productId
-          ? { ...prd, quantity: prd.quantity - 1 }
-          : prd
-      );
-
-      setCartProducts(newCart);
-      updateLocalStorage(newCart);
-    } else {
-      deleteProduct(productId);
-    }
+    setCartProducts(newCart);
+    updateLocalStorage(newCart);
   };
 
   // Recupera o carrinho salvo quando a aplicação inicia
